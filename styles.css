@@ -30,7 +30,7 @@
 
   --addim-fon: rgba(207, 200, 228, 0.14);
   --nav-fon: rgba(43, 40, 80, 0.95);
-  --perde-fon: rgba(22, 19, 44, 0.72);
+  --perde-fon: rgba(18, 15, 38, 0.86);
 }
 
 :root[data-theme="light"] {
@@ -885,6 +885,8 @@
   inset: 0;
   z-index: 60;
   background: var(--perde-fon);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
