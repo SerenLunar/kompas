@@ -1,58 +1,130 @@
 /* ==========================================================================
-   KOMPAS — "Qu gölü" Dizayn Dili Tətbiq Qatı (dil.css üzərində)
-   Yuvarlaq kart/həb yoxdur. Yalnız .vereq, .zencir, .etiket, yonulmuş düymələr,
-   akvarel keçidləri, Palatino Linotype italic + Segoe UI + Bahnschrift.
+   KOMPAS — "Qu gölü" Dizayn Dili Tətbiq Qatı v2.1.0 (dil.css üzərində)
+   Qaydalar:
+   - Mərcan (#B2455B) yalnız silmə, xəta və təhlükəli əməliyyat üçündür.
+   - .etiket, .addim-etiket və aktiv nav xətti mürəkkəb rəngində (#3A3560 / #EFE3EE).
+   - Yanı rəngli zolaqlı qutu, yuvarlaq kart, neon və emoji ikon yoxdur.
+   - Bütün düymələr >= 44x44 px, bütün yazılar >= 13 px, kontrast >= 4.5:1.
    ========================================================================== */
 
+@font-face {
+  font-family: "EB Garamond";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/eb-garamond-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/eb-garamond-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-  --nav-h: 66px;
+  --basliq: "Palatino Linotype", "EB Garamond", serif;
+  --nav-h: 64px;
   --safe-b: env(safe-area-inset-bottom, 0px);
 
-  /* Explicit fallbacks alongside dil.css light-dark() */
   --chip-vacib: #EBC9D6;
   --chip-inkisaf: #C9D6E8;
   --chip-hobbi: #CFC8E4;
   --chip-kicik: #DCE4D6;
-  --addim-fon: rgba(207, 200, 228, 0.28);
-  --nav-fon: rgba(250, 246, 247, 0.94);
-  --perde-fon: rgba(43, 40, 80, 0.56);
-}
-
-:root[data-theme="dark"] {
-  --fon: #2B2850;
-  --kagiz: #3B3768;
-  --metn: #FAF6F7;
-  --metn-2: #D8D1F3;
-  --xett: #EFE3EE;
-  --esas: #EFE3EE;
-  --esas-ustu: #3A3560;
-  --vurgu: #F0BDCB;
-
-  --addim-fon: rgba(207, 200, 228, 0.14);
-  --nav-fon: rgba(43, 40, 80, 0.95);
-  --perde-fon: rgba(18, 15, 38, 0.86);
+  --yasemen-qutu: rgba(207, 200, 228, 0.36);
+  --yasemen-qutu-xett: rgba(58, 53, 96, 0.14);
+  --nav-fon: rgba(250, 246, 247, 0.96);
+  --perde-fon: rgba(43, 40, 80, 0.58);
 }
 
 :root[data-theme="light"] {
   --fon: #FAF6F7;
   --kagiz: #FFFFFF;
   --metn: #3A3560;
-  --metn-2: #655F86;
+  --metn-2: #524C75;
   --xett: #3A3560;
   --esas: #3A3560;
   --esas-ustu: #FAF6F7;
-  --vurgu: #B2455B;
+  --etiket-reng: #3A3560;
+  --tehluke: #B2455B;
+  --halqa-reng: #5F6A97;
+}
+
+:root[data-theme="dark"] {
+  --fon: #2B2850;
+  --kagiz: #3B3768;
+  --metn: #FAF6F7;
+  --metn-2: #E0DAF7;
+  --xett: #EFE3EE;
+  --esas: #EFE3EE;
+  --esas-ustu: #3A3560;
+  --etiket-reng: #EFE3EE;
+  --tehluke: #F3B3C3;
+  --halqa-reng: #CFC8E4;
+
+  --yasemen-qutu: rgba(207, 200, 228, 0.16);
+  --yasemen-qutu-xett: rgba(239, 227, 238, 0.22);
+  --nav-fon: rgba(43, 40, 80, 0.96);
+  --perde-fon: rgba(18, 15, 38, 0.86);
 }
 
 *, *::before, *::after {
   -webkit-tap-highlight-color: transparent;
 }
 
+html, body {
+  overflow-x: clip;
+}
+
+small, .qeyd {
+  font-size: 0.875rem;
+  color: var(--metn-2);
+}
+
+/* Mürəkkəb ink for .etiket across all screens (#3A3560 light / #EFE3EE dark) */
+.etiket {
+  color: var(--etiket-reng);
+  font-size: 0.9rem;
+}
+
+.ulduzsuz-etiket::before {
+  display: none;
+}
+
+/* Minimum 44x44 px touch area on all interactive buttons */
+button, .duyme {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Clear visible keyboard focus on clipped & unclipped controls */
+button:focus-visible,
+.duyme:focus-visible {
+  outline: 0;
+  box-shadow: inset 0 0 0 3px #EBC9D6;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.nav-duyme:focus-visible,
+.metn-duyme:focus-visible,
+.qelebe-sil:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  box-shadow: none;
+  outline: 2.5px solid var(--esas);
+  outline-offset: 2px;
+}
+
 .app-shell {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(var(--nav-h) + var(--safe-b) + 18px);
+  padding-bottom: calc(var(--nav-h) + var(--safe-b) + 14px);
 }
 
 .app-shell .ic {
@@ -62,26 +134,31 @@
 
 /* ---------------- Header Band (Qu gölü Hero) ---------------- */
 .kompas-basliq {
-  padding: 16px 18px 26px;
+  padding: 10px 16px 14px;
   transition: background 0.3s ease, color 0.3s ease;
 }
 
-/* Dark mode switches header band to twilight .gece with .sedef title */
-:root[data-theme="dark"] .kompas-basliq {
-  color: #FAF6F7;
-  --esas: #EFE3EE;
-  --esas-ustu: #3A3560;
-  --metn-2: #D8D1F3;
-  --xett: #EFE3EE;
-  --vurgu: #F0BDCB;
-  background:
-    radial-gradient(60% 90% at 80% 22%, #5F6A97, #0000),
-    radial-gradient(50% 80% at 12% 85%, rgba(235, 201, 214, 0.22), #0000),
-    #3A3560;
+:root[data-theme="light"] .kompas-basliq {
+  color: #3A3560;
+  --metn: #3A3560;
+  --metn-2: #4A446D;
+  --esas: #3A3560;
+  --esas-ustu: #FAF6F7;
+  --etiket-reng: #3A3560;
 }
 
-:root[data-theme="dark"] .kompas-basliq .etiket {
-  color: #F0BDCB;
+:root[data-theme="dark"] .kompas-basliq {
+  color: #FAF6F7;
+  --metn: #FAF6F7;
+  --metn-2: #E4DFF8;
+  --esas: #EFE3EE;
+  --esas-ustu: #3A3560;
+  --etiket-reng: #EFE3EE;
+  --xett: #EFE3EE;
+  background:
+    radial-gradient(60% 90% at 80% 22%, #5F6A97, #0000),
+    radial-gradient(50% 80% at 12% 85%, rgba(235, 201, 214, 0.2), #0000),
+    #3A3560;
 }
 
 :root[data-theme="dark"] .hero-basliq {
@@ -89,26 +166,26 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  padding: 0.04em 0.08em 0.14em 0;
+  padding: 0.03em 0.08em 0.12em 0;
 }
 
 .ust-panel {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding-bottom: 14px;
+  gap: 8px;
+  padding-bottom: 10px;
   border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
 }
 
 .brend-sira {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
 }
 
 .brend-ulduz {
-  width: 26px;
+  width: 25px;
   flex-shrink: 0;
   transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -121,15 +198,15 @@
   font-family: var(--basliq);
   font-style: italic;
   font-weight: 700;
-  font-size: 1.24rem;
+  font-size: 1.2rem;
   line-height: 1.1;
   display: block;
 }
 
 .tarix-sira {
-  font-size: 0.75rem;
-  opacity: 0.82;
-  line-height: 1.2;
+  font-size: 0.8125rem;
+  color: var(--metn-2);
+  line-height: 1.25;
 }
 
 .ust-emeliyyatlar {
@@ -139,18 +216,36 @@
   flex-shrink: 0;
 }
 
-/* Compact carved buttons */
+/* All buttons >= 44x44 px */
 .kicik-duyme {
-  min-height: 38px;
-  padding: 8px 18px;
-  font-size: 0.84rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 9px 18px;
+  font-size: 0.875rem;
   white-space: nowrap;
 }
 
 .tema-duyme {
-  min-height: 38px;
-  padding: 8px 15px;
-  font-size: 0.98rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+}
+
+.sakit-tema {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  color: inherit;
+}
+
+.ikon-qutu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nazik-ikon {
+  width: 20px;
+  height: 20px;
+  display: block;
 }
 
 .hero-giris {
@@ -158,15 +253,20 @@
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 10px;
-  padding-top: 14px;
+  padding-top: 8px;
 }
 
 .hero-giris.is-compact {
-  padding-top: 10px;
+  padding-top: 6px;
 }
 
 .hero-giris.is-compact .hero-qu {
-  width: 84px;
+  width: 78px;
+}
+
+.hero-giris.is-compact .su-halqasi {
+  width: 102px;
+  margin-top: -9px;
 }
 
 .hero-giris.is-compact .hero-izah {
@@ -175,52 +275,75 @@
 
 .hero-metn {
   display: grid;
-  gap: 4px;
+  gap: 2px;
 }
 
 .hero-basliq {
-  font-size: clamp(32px, 8.2vw, 44px);
-  line-height: 1.06;
+  font-size: clamp(29px, 7.6vw, 40px);
+  line-height: 1.08;
 }
 
 .hero-izah {
-  font-size: 0.88rem;
-  opacity: 0.88;
+  font-size: 0.875rem;
+  color: var(--metn-2);
   max-width: 34ch;
 }
 
+/* Swan seated gently on water ripples (reduced shadow, inline SVG rings beneath) */
+.qu-yuva {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
 .hero-qu {
-  width: clamp(104px, 28vw, 134px);
+  width: clamp(92px, 24vw, 114px);
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 6px 14px rgba(58, 53, 96, 0.14));
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 2px 4px rgba(58, 53, 96, 0.06));
   transition: width 0.25s ease;
 }
 
 :root[data-theme="dark"] .hero-qu {
-  filter: drop-shadow(0 0 18px rgba(250, 246, 247, 0.22));
+  filter: drop-shadow(0 1px 6px rgba(250, 246, 247, 0.1));
+}
+
+.su-halqasi {
+  width: clamp(118px, 30vw, 144px);
+  height: auto;
+  margin-top: -11px;
+  position: relative;
+  z-index: 0;
+  pointer-events: none;
+}
+
+:root[data-theme="dark"] .su-halqasi ellipse,
+:root[data-theme="dark"] .su-halqasi path {
+  stroke: #CFC8E4;
 }
 
 /* ---------------- Main Stage & Pearl Chain (.zencir) ---------------- */
 .esas-sehne {
   flex: 1;
-  padding: 58px 18px 20px;
+  padding: 40px 16px 16px;
 }
 
 .esas-sehne.zencir::before {
-  inset: -10px 0 auto;
-  height: 62px;
-  background-size: 212px 62px;
+  inset: -8px 0 auto;
+  height: 46px;
+  background-size: 168px 46px;
 }
 
-/* Suppress heavy grain on main stage so text stays pristine, keep delicate feel */
 .esas-sehne.zolaq::after {
   opacity: 0.14;
 }
 
 .view {
   display: none;
-  animation: yumsaqAcilis 0.24s ease;
+  animation: yumsaqAcilis 0.22s ease;
 }
 
 .view.is-active {
@@ -228,7 +351,7 @@
 }
 
 @keyframes yumsaqAcilis {
-  from { opacity: 0; transform: translateY(5px); }
+  from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -236,7 +359,7 @@
 .app-shell .vereq,
 .fokus-perde .vereq,
 .pencereler-arxa .vereq {
-  padding: 26px 22px 23px;
+  padding: 24px 20px 22px;
   --o:
     radial-gradient(circle 16px at 0 0, #0000 98%, #000) 0 0 / 51% 51% no-repeat,
     radial-gradient(circle 16px at 100% 0, #0000 98%, #000) 100% 0 / 51% 51% no-repeat,
@@ -261,12 +384,12 @@
 /* ---------------- Controls (Kompas View) ---------------- */
 .kompas-idare {
   display: grid;
-  gap: 18px;
+  gap: 11px;
 }
 
 .idare-qrup {
   display: grid;
-  gap: 9px;
+  gap: 6px;
 }
 
 .etiket-sira {
@@ -278,21 +401,21 @@
 
 .sahe-basliq {
   font-weight: 600;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   color: var(--metn);
 }
 
 .rejim-ipucu {
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--vurgu);
+  color: var(--metn-2);
 }
 
 /* 2x2 Grid like numune.html .sec */
 .secim-2x2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 6px;
 }
 
 .secim-3 {
@@ -303,14 +426,14 @@
 
 .secim-duyme {
   min-height: 44px;
-  padding: 10px 14px;
-  font-size: 0.88rem;
+  padding: 9px 14px;
+  font-size: 0.875rem;
   white-space: nowrap;
 }
 
 .secim-3 .secim-duyme {
-  padding: 10px 8px;
-  font-size: 0.83rem;
+  padding: 9px 8px;
+  font-size: 0.84375rem;
   clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%);
 }
 
@@ -320,29 +443,32 @@
 }
 
 .mini-duyme {
-  min-height: 34px;
-  padding: 6px 14px;
-  font-size: 0.78rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  font-size: 0.82rem;
   clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
 }
 
 .filtr-cerge {
-  gap: 7px;
+  gap: 6px;
 }
 
 .filtr-duyme {
-  min-height: 36px;
-  padding: 7px 15px;
-  font-size: 0.82rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  font-size: 0.84rem;
   white-space: nowrap;
   clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%);
 }
 
 .tam-duyme {
   width: 100%;
+  min-height: 46px;
   justify-content: space-between;
-  padding: 14px 26px;
-  font-size: 0.98rem;
+  padding: 12px 24px;
+  font-size: 0.96rem;
 }
 
 .sakit-duyme {
@@ -350,21 +476,24 @@
   color: var(--metn-2);
 }
 
+/* Mərcan (#B2455B) ONLY for delete, error, and dangerous actions (>= 5.0:1 contrast) */
 .xeta-duyme {
-  color: var(--vurgu);
+  background: transparent;
+  color: var(--tehluke);
 }
 
 .xeta-duyme.is-armed {
-  background: var(--mercan);
+  background: #B2455B;
   color: #FAF6F7;
 }
 
 .metn-duyme {
-  min-height: 34px;
-  padding: 6px 10px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 10px;
   background: transparent;
   clip-path: none;
-  font-size: 0.84rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--metn-2);
 }
@@ -384,7 +513,7 @@
 
 .netice-muddet {
   font-family: var(--reqem);
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   color: var(--metn-2);
 }
 
@@ -397,10 +526,11 @@
   margin-top: -2px;
 }
 
+/* Soft lavender wash without side stripe or all-caps */
 .addim-qutu {
   padding: 13px 15px;
-  background: var(--addim-fon);
-  border-left: 3px solid var(--vurgu);
+  background: var(--yasemen-qutu);
+  border: 1px solid var(--yasemen-qutu-xett);
   display: grid;
   gap: 5px;
 }
@@ -413,15 +543,13 @@
 }
 
 .addim-etiket {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--vurgu);
+  color: var(--etiket-reng);
 }
 
 .elfecin-nisan {
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--metn-2);
 }
@@ -446,12 +574,12 @@
 .yumsaq-meslehet {
   font-family: var(--basliq);
   font-style: italic;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   color: var(--metn-2);
   text-align: center;
 }
 
-/* ---------------- Mini-Blok Slots ---------------- */
+/* ---------------- Mini-Blok Slots (no colored side stripe) ---------------- */
 .blok-siyahi {
   list-style: none;
   margin: 4px 0;
@@ -462,8 +590,8 @@
 
 .blok-setir {
   padding: 12px 13px;
-  background: var(--addim-fon);
-  border-left: 3px solid var(--gol);
+  background: var(--yasemen-qutu);
+  border: 1px solid var(--yasemen-qutu-xett);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -474,7 +602,7 @@
   flex: 1;
   min-width: 0;
   display: grid;
-  gap: 3px;
+  gap: 4px;
 }
 
 .blok-setir-ust {
@@ -482,16 +610,16 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--metn-2);
 }
 
-/* Watercolor category stamps: ALWAYS Mürəkkəb #3A3560 text on pastel washes per Qu gölü rule! */
+/* Watercolor category stamps: ALWAYS Mürəkkəb #3A3560 text on pastel washes */
 .sahe-damga {
   display: inline-block;
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 700;
-  padding: 2px 11px;
+  padding: 2px 12px;
   color: #3A3560;
   clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%);
 }
@@ -507,12 +635,12 @@
 }
 
 .blok-setir-addim {
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   color: var(--metn-2);
 }
 
 .anbar-picilti {
-  margin-top: 18px;
+  margin-top: 12px;
   font-family: var(--basliq);
   font-style: italic;
   font-size: 0.9rem;
@@ -531,16 +659,16 @@
 /* ---------------- ANBAR VIEW ---------------- */
 .bolme-basliq-sira {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .anbar-aletler {
   display: grid;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .anbar-siyahi {
@@ -576,7 +704,7 @@
 
 .anbar-setir-muddet {
   font-family: var(--reqem);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--metn-2);
 }
 
@@ -586,7 +714,7 @@
 }
 
 .anbar-setir-addim {
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--metn-2);
 }
 
@@ -595,6 +723,7 @@
   text-align: center;
   font-family: var(--basliq);
   font-style: italic;
+  font-size: 0.95rem;
   color: var(--metn-2);
 }
 
@@ -613,7 +742,7 @@
 .boyuk-say {
   font-size: 1.15rem;
   font-weight: 600;
-  color: var(--vurgu);
+  color: var(--etiket-reng);
 }
 
 .qelebe-siyahi {
@@ -626,9 +755,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 9px 12px;
-  background: var(--addim-fon);
-  border-left: 3px solid var(--gol);
+  padding: 6px 8px 6px 13px;
+  background: var(--yasemen-qutu);
+  border: 1px solid var(--yasemen-qutu-xett);
 }
 
 .qelebe-ad {
@@ -641,22 +770,23 @@
 .qelebe-sag {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex-shrink: 0;
 }
 
 .qelebe-vaxt {
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--metn-2);
 }
 
 .qelebe-sil {
-  min-height: 28px;
-  padding: 2px 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px;
   clip-path: none;
   background: transparent;
-  font-size: 0.82rem;
-  color: var(--metn-2);
+  font-size: 0.875rem;
+  color: var(--tehluke);
 }
 
 .sutun-qrup {
@@ -692,9 +822,9 @@
 .nav-duyme {
   clip-path: none;
   background: transparent;
-  min-height: 0;
+  min-height: 44px;
   padding: 6px 4px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--metn-2);
   display: flex;
@@ -713,6 +843,7 @@
   color: var(--metn);
 }
 
+/* Active nav line in Mürəkkəb (#3A3560 light / #EFE3EE dark) */
 .nav-duyme.is-active::before {
   content: "";
   position: absolute;
@@ -720,7 +851,7 @@
   left: 26%;
   right: 26%;
   height: 2.5px;
-  background: var(--vurgu);
+  background: var(--etiket-reng);
 }
 
 .nav-ikon {
@@ -730,11 +861,12 @@
 
 .nav-say {
   position: absolute;
-  top: 6px;
-  right: calc(50% - 26px);
-  font-size: 0.68rem;
+  top: 5px;
+  right: calc(50% - 30px);
+  font-size: 0.8125rem;
+  line-height: 1.2;
   font-weight: 600;
-  padding: 0 5px;
+  padding: 1px 7px;
   background: var(--yasemen);
   color: #3A3560;
   clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 50%, calc(100% - 4px) 100%, 4px 100%, 0 50%);
@@ -763,11 +895,11 @@
   width: 100%;
   max-width: 520px;
   min-height: 100dvh;
-  padding: 16px 18px calc(22px + var(--safe-b));
+  padding: 14px 18px calc(20px + var(--safe-b));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
 }
 
 .fokus-ust {
@@ -785,8 +917,8 @@
 .blok-saygac {
   font-size: 0.85rem;
   font-weight: 600;
-  padding: 4px 12px;
-  background: var(--chip-buz, #C9D6E8);
+  padding: 5px 12px;
+  background: #C9D6E8;
   color: #3A3560;
   clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%);
 }
@@ -796,11 +928,11 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .fokus-basliq {
-  font-size: clamp(28px, 7vw, 38px);
+  font-size: clamp(27px, 6.8vw, 36px);
 }
 
 .fokus-addim-vereq {
@@ -812,12 +944,12 @@
 
 .saat-halqa {
   position: relative;
-  width: 212px;
-  height: 212px;
+  width: 204px;
+  height: 204px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 4px 0;
+  margin: 2px 0;
 }
 
 .halqa-svg {
@@ -834,7 +966,7 @@
 
 .halqa-gedis {
   fill: none;
-  stroke: var(--vurgu);
+  stroke: var(--halqa-reng);
   stroke-width: 4.5;
   stroke-linecap: round;
   stroke-dasharray: 603.19;
@@ -851,13 +983,13 @@
 }
 
 .saat-reqem {
-  font-size: 3.1rem;
+  font-size: 3rem;
   font-variant-numeric: tabular-nums;
 }
 
 .saat-alt {
   margin-top: 6px;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
 }
 
 .saat-secimler {
@@ -923,10 +1055,10 @@
 }
 
 .secim-setir input[type="checkbox"] {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   min-height: 0;
-  accent-color: var(--vurgu);
+  accent-color: var(--esas);
 }
 
 .pencere-alt-ayri {
@@ -946,7 +1078,7 @@
   z-index: 80;
   background: var(--esas);
   color: var(--esas-ustu);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   font-weight: 600;
   padding: 10px 24px;
   clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 11px 100%, 0 50%);
@@ -956,8 +1088,54 @@
   text-overflow: ellipsis;
 }
 
+/* Compact short mobile screens (e.g. 360x740): guarantee controls + CTA fit above bottom nav without scrolling */
+@media (max-height: 760px) {
+  .kompas-basliq {
+    padding: 8px 15px 10px;
+  }
+  .ust-panel {
+    padding-bottom: 8px;
+  }
+  .hero-giris {
+    padding-top: 6px;
+  }
+  .hero-qu {
+    width: 84px;
+  }
+  .su-halqasi {
+    width: 110px;
+    margin-top: -10px;
+  }
+  .esas-sehne {
+    padding: 32px 15px 14px;
+  }
+  .esas-sehne.zencir::before {
+    inset: -7px 0 auto;
+    height: 38px;
+    background-size: 140px 38px;
+  }
+  .kompas-idare {
+    gap: 9px;
+  }
+  .idare-qrup {
+    gap: 5px;
+  }
+}
+
 @media (min-width: 560px) {
   .pencereler-arxa {
     align-items: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .brend-ulduz.is-spinning {
+    transform: none !important;
   }
 }

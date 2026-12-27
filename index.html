@@ -11,8 +11,8 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./ulduz.svg" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./dil.css?v=2.0.0" />
-  <link rel="stylesheet" href="./styles.css?v=2.0.1" />
+  <link rel="stylesheet" href="./dil.css?v=2.1.0" />
+  <link rel="stylesheet" href="./styles.css?v=2.1.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -29,23 +29,34 @@
             </div>
           </div>
           <div class="ust-emeliyyatlar">
-            <button class="kicik-duyme" id="openDumpBtn" type="button" aria-label="Tez fikir at">
+            <button class="esas kicik-duyme" id="openDumpBtn" type="button" aria-label="Tez fikir at">
               + Tez at
             </button>
-            <button class="tema-duyme" id="themeToggle" type="button" aria-label="Gündüz və gecə rejimini dəyiş" title="Tünd / açıq">
-              <span id="themeIcon">☾</span>
+            <button class="tema-duyme sakit-tema" id="themeToggle" type="button" aria-label="Gündüz və gecə rejimini dəyiş" title="Tünd / açıq">
+              <span class="ikon-qutu" id="themeIcon" aria-hidden="true">
+                <svg class="nazik-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/>
+                </svg>
+              </span>
             </button>
           </div>
         </div>
 
-        <!-- Storybook Swan Hero Row -->
+        <!-- Storybook Swan Hero Row (star removed from eyebrow, swan seated in subtle water ripples) -->
         <div class="hero-giris">
           <div class="hero-metn">
-            <span class="etiket" id="greetingEyebrow">Bu an üçün</span>
+            <span class="etiket ulduzsuz-etiket" id="greetingEyebrow">Bu an üçün</span>
             <h1 class="hero-basliq" id="homeHeadline">İndi nə edək?</h1>
-            <p class="hero-izah" id="heroSubtitle">Alaqaranlıq göl kimi sakit — yalnız ilk kiçik addım.</p>
+            <p class="hero-izah" id="heroSubtitle">Yalnız ilk kiçik addım.</p>
           </div>
-          <img class="hero-qu" src="./qu.png" alt="İnci zəncirli qu" width="132" height="118" />
+          <div class="qu-yuva" aria-hidden="true">
+            <img class="hero-qu" src="./qu.png" alt="" width="110" height="98" />
+            <svg class="su-halqasi" viewBox="0 0 156 26" fill="none">
+              <ellipse cx="78" cy="10" rx="46" ry="4.5" stroke="#85788C" stroke-width="1.1" stroke-opacity="0.42" />
+              <ellipse cx="78" cy="12" rx="62" ry="7.2" stroke="#85788C" stroke-width="1" stroke-opacity="0.28" />
+              <path d="M6 15.5C28 21.5 128 21.5 150 15.5" stroke="#85788C" stroke-width="0.95" stroke-opacity="0.2" stroke-linecap="round" />
+            </svg>
+          </div>
         </div>
       </div>
     </header>
@@ -69,9 +80,9 @@
             </div>
           </div>
 
-          <!-- Selector Controls (calm, un-cluttered per Qu gölü rules) -->
+          <!-- Selector Controls -->
           <div class="kompas-idare" id="compassControls">
-            <!-- Time (2x2 grid like numune.html .sec) -->
+            <!-- Time (2x2 grid) -->
             <div class="idare-qrup">
               <div class="etiket-sira">
                 <span class="sahe-basliq">Nə qədər vaxtın var?</span>
@@ -284,7 +295,17 @@
         <button class="metn-duyme" id="focusExitBtn" type="button">← Başqa vaxta qalsın</button>
         <div class="fokus-ust-sag">
           <span class="blok-saygac say" id="focusBlockPill" hidden>1 / 2</span>
-          <button class="tema-duyme" id="soundToggleBtn" type="button" aria-label="Zəng səsini aç və ya bağla" title="Yumşaq zəng">🔔</button>
+          <button class="tema-duyme sakit-tema" id="soundToggleBtn" type="button" aria-label="Zəng səsini aç və ya bağla" title="Yumşaq zəng">
+            <svg class="nazik-ikon" id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 8.5a6 6 0 0 1 12 0c0 5.5 2.2 7 2.2 7H3.8S6 14 6 8.5Z"/>
+              <path d="M10 18.8a2.2 2.2 0 0 0 4 0"/>
+            </svg>
+            <svg class="nazik-ikon" id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <path d="M6 8.5a6 6 0 0 1 12 0c0 5.5 2.2 7 2.2 7H3.8S6 14 6 8.5Z"/>
+              <path d="M10 18.8a2.2 2.2 0 0 0 4 0"/>
+              <line x1="4" y1="4" x2="20" y2="20"/>
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -461,6 +482,6 @@
   <!-- TOAST -->
   <div class="bildiris" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./app.js?v=2.0.0"></script>
+  <script src="./app.js?v=2.1.0"></script>
 </body>
 </html>

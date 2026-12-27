@@ -1,14 +1,16 @@
-const CACHE_NAME = 'kompas-v2.0.1';
+const CACHE_NAME = 'kompas-v2.1.0';
 const ASSETS = [
   './',
   './index.html',
-  './dil.css?v=2.0.0',
-  './styles.css?v=2.0.1',
-  './app.js?v=2.0.0',
+  './dil.css?v=2.1.0',
+  './styles.css?v=2.1.0',
+  './app.js?v=2.1.0',
   './manifest.json',
   './zencir.svg',
   './ulduz.svg',
   './qu.png',
+  './fonts/eb-garamond-italic-latin.woff2',
+  './fonts/eb-garamond-italic-latin-ext.woff2',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png'

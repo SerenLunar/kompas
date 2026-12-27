@@ -5,7 +5,7 @@
   --gece:#3A3560; --gol:#5F6A97; --yasemen:#CFC8E4; --buz:#C9D6E8; --lecek:#EBC9D6; --adacayi:#A9B8A0; --inci:#EFE3EE; --sedef:#FAF6F7; --mercan:#B2455B;
   --fon:light-dark(#FAF6F7,#2B2850); --kagiz:light-dark(#FFFFFF,#3B3768); --metn:light-dark(#3A3560,#FAF6F7); --metn-2:light-dark(#655F86,#CFC6EE);
   --xett:light-dark(#3A3560,#EFE3EE); --esas:light-dark(#3A3560,#EFE3EE); --esas-ustu:light-dark(#FAF6F7,#3A3560); --vurgu:light-dark(#B2455B,#F0BDCB);
-  --basliq:"Palatino Linotype",Palatino,serif; --yazi:"Segoe UI",system-ui,sans-serif; --reqem:Bahnschrift,"Segoe UI",sans-serif;
+  --basliq:"Palatino Linotype","EB Garamond",serif; --yazi:"Segoe UI",system-ui,sans-serif; --reqem:Bahnschrift,"Segoe UI",sans-serif;
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}

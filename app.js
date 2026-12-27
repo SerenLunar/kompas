@@ -10,7 +10,7 @@
   const MINUTE_OPTIONS = [10, 15, 20, 25, 30, 45, 60];
 
   const CATEGORIES = {
-    vacib: { label: 'Vacib', stampClass: 'damga-vacib', barLight: '#B2455B', barDark: '#F0BDCB' },
+    vacib: { label: 'Vacib', stampClass: 'damga-vacib', barLight: '#3A3560', barDark: '#EFE3EE' },
     inkisaf: { label: 'İnkişaf', stampClass: 'damga-inkisaf', barLight: '#5F6A97', barDark: '#9FAAD9' },
     hobbi: { label: 'Hobbi', stampClass: 'damga-hobbi', barLight: '#9A8EC4', barDark: '#CFC8E4' },
     kicik: { label: 'Kiçik iş', stampClass: 'damga-kicik', barLight: '#8E9F85', barDark: '#A9B8A0' }
@@ -390,9 +390,21 @@
   const $ = (id) => document.getElementById(id);
 
   /* ---------------- Rendering ---------------- */
+  const ICON_MOON = '<svg class="nazik-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>';
+  const ICON_SUN = '<svg class="nazik-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><line x1="12" y1="2.5" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.5" y2="12"/><line x1="5.3" y1="5.3" x2="7.1" y2="7.1"/><line x1="16.9" y1="16.9" x2="18.7" y2="18.7"/><line x1="18.7" y1="5.3" x2="16.9" y2="7.1"/><line x1="7.1" y1="16.9" x2="5.3" y2="18.7"/></svg>';
+
+  function syncSoundIcon() {
+    const onEl = $('soundIconOn');
+    const offEl = $('soundIconOff');
+    if (onEl && offEl) {
+      onEl.hidden = !state.soundEnabled;
+      offEl.hidden = state.soundEnabled;
+    }
+  }
+
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', state.theme);
-    $('themeIcon').textContent = state.theme === 'dark' ? '☀' : '☾';
+    $('themeIcon').innerHTML = state.theme === 'dark' ? ICON_SUN : ICON_MOON;
     const meta = $('metaThemeColor');
     if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#3A3560' : '#CFC8E4');
     if (ui.activeView === 'balans') renderBalans();
@@ -406,14 +418,14 @@
     if (ui.activeView === 'kompas') {
       $('greetingEyebrow').textContent = greetingForHour(now.getHours());
       $('homeHeadline').textContent = 'İndi nə edək?';
-      $('heroSubtitle').textContent = 'Alaqaranlıq göl kimi sakit — yalnız ilk kiçik addım.';
+      $('heroSubtitle').textContent = 'Yalnız ilk kiçik addım.';
       heroIntro.classList.remove('is-compact');
     } else if (ui.activeView === 'anbar') {
       $('greetingEyebrow').textContent = 'Ağlındakı hər şey güvəndə';
       $('homeHeadline').textContent = 'Anbar';
       heroIntro.classList.add('is-compact');
     } else {
-      $('greetingEyebrow').textContent = 'Günahkarlıq yoxdur';
+      $('greetingEyebrow').textContent = 'Öz tempinlə';
       $('homeHeadline').textContent = 'Balans';
       heroIntro.classList.add('is-compact');
     }
@@ -727,7 +739,7 @@
 
     $('checkpointBanner').hidden = true;
     $('timerToggleBtn').textContent = 'Fasilə';
-    $('soundToggleBtn').textContent = state.soundEnabled ? '🔔' : '🔕';
+    syncSoundIcon();
     syncQuickDurationPills(slotMins);
     updateTimerDisplay();
 
@@ -1311,7 +1323,7 @@
     $('soundToggleBtn').addEventListener('click', () => {
       state.soundEnabled = !state.soundEnabled;
       saveState();
-      $('soundToggleBtn').textContent = state.soundEnabled ? '🔔' : '🔕';
+      syncSoundIcon();
       showToast(state.soundEnabled ? 'Yumşaq zəng açıqdır.' : 'Səssiz rejim.');
     });
 
