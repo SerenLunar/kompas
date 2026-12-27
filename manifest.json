@@ -1,0 +1,20 @@
+{
+  "name": "Kompas — Sakit Hərəkət Bələdçisi",
+  "short_name": "Kompas",
+  "description": "Boş vaxtda donmadan ilk 5 dəqiqəni başlamaq üçün şəxsi botanik jurnal və fokus kompası.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F4D5",
+  "theme_color": "#0A3323",
+  "lang": "az",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
