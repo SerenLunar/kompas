@@ -1,13 +1,13 @@
 {
-  "name": "Kompas — Sakit Hərəkət Bələdçisi",
+  "name": "Kompas — Qu Gölü Hərəkət Bələdçisi",
   "short_name": "Kompas",
-  "description": "Boş vaxtda donmadan ilk 5 dəqiqəni başlamaq üçün şəxsi botanik jurnal və fokus kompası.",
+  "description": "Boş vaxtda donmadan ilk 5 dəqiqəni başlamaq üçün Qu gölü dizayn dilində sakit fokus kompası.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F7F4D5",
-  "theme_color": "#0A3323",
+  "background_color": "#FAF6F7",
+  "theme_color": "#CFC8E4",
   "lang": "az",
   "icons": [
     {

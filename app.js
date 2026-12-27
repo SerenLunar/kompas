@@ -1,5 +1,5 @@
 /* ==========================================================================
-   KOMPAS — Core Application Logic (Offline-first, Zero-Guilt Action Compass)
+   KOMPAS — Core Application Logic ("Qu gölü" Edition, Offline-first PWA)
    ========================================================================== */
 
 (() => {
@@ -10,10 +10,10 @@
   const MINUTE_OPTIONS = [10, 15, 20, 25, 30, 45, 60];
 
   const CATEGORIES = {
-    vacib: { label: 'Vacib', tagClass: 'tag-vacib', fillClass: 'fill-vacib' },
-    inkisaf: { label: 'İnkişaf', tagClass: 'tag-inkisaf', fillClass: 'fill-inkisaf' },
-    hobbi: { label: 'Hobbi', tagClass: 'tag-hobbi', fillClass: 'fill-hobbi' },
-    kicik: { label: 'Kiçik iş', tagClass: 'tag-kicik', fillClass: 'fill-kicik' }
+    vacib: { label: 'Vacib', stampClass: 'damga-vacib', barLight: '#B2455B', barDark: '#F0BDCB' },
+    inkisaf: { label: 'İnkişaf', stampClass: 'damga-inkisaf', barLight: '#5F6A97', barDark: '#9FAAD9' },
+    hobbi: { label: 'Hobbi', stampClass: 'damga-hobbi', barLight: '#9A8EC4', barDark: '#CFC8E4' },
+    kicik: { label: 'Kiçik iş', stampClass: 'damga-kicik', barLight: '#8E9F85', barDark: '#A9B8A0' }
   };
 
   const ENERGY_LEVELS = {
@@ -70,23 +70,20 @@
     anbarSearch: '',
     dumpCat: 'hobbi',
 
-    // Two-step safe confirmations
     deleteArmedForId: null,
     deleteArmTimer: null,
     clearVaultArmed: false,
     clearVaultTimer: null,
 
-    // Current suggestion
     currentCardId: null,
     seenInRoll: [],
     rerollCount: 0,
     currentBlock: [], // [{ cardId, minutes }]
 
-    // Active focus session (wall-clock accurate across locked phone screens)
     focus: {
       active: false,
       cardId: null,
-      blockQueue: null, // array of { cardId, minutes } or null
+      blockQueue: null,
       blockIndex: 0,
       targetSeconds: 300,
       remainingSeconds: 300,
@@ -107,7 +104,7 @@
       theme: 'light',
       soundEnabled: true,
       items: [],
-      logs: [] // { id, cardId, title, category, minutes, timestamp, dateKey }
+      logs: []
     };
   }
 
@@ -168,10 +165,10 @@
   }
 
   function greetingForHour(hour) {
-    if (hour < 6) return 'SAKİT GECƏ';
-    if (hour < 12) return 'SABAHIN XEYİR';
-    if (hour < 18) return 'GÜNÜN ORTASI';
-    return 'AXŞAM SAKİTLİYİ';
+    if (hour < 6) return 'Sakit gecə';
+    if (hour < 12) return 'Sabahın xeyir';
+    if (hour < 18) return 'Günün ortası';
+    return 'Alaqaranlıq saatı';
   }
 
   function activeItems() {
@@ -194,7 +191,13 @@
     return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
   }
 
-  /* ---------------- Soft Web Audio Chime (no context leak) ---------------- */
+  function setPressedGroup(selector, matchFn) {
+    document.querySelectorAll(selector).forEach((btn) => {
+      btn.setAttribute('aria-pressed', matchFn(btn) ? 'true' : 'false');
+    });
+  }
+
+  /* ---------------- Soft Web Audio Chime ---------------- */
   function playGentleChime() {
     if (!state.soundEnabled) return;
     try {
@@ -202,7 +205,7 @@
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
       const now = ctx.currentTime;
-      const notes = [523.25, 659.25, 783.99]; // C5 - E5 - G5 soft chord
+      const notes = [523.25, 659.25, 783.99];
       notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -222,11 +225,11 @@
         }
       }, 1600);
     } catch {
-      // Ignore audio errors on restricted devices
+      // Ignore audio restrictions
     }
   }
 
-  /* ---------------- Screen Wake Lock (optional mobile enhancement) ---------------- */
+  /* ---------------- Screen Wake Lock ---------------- */
   async function acquireWakeLock() {
     if (!('wakeLock' in navigator) || ui.focus.paused || !ui.focus.active) return;
     try {
@@ -236,7 +239,7 @@
         ui.focus.wakeLock = null;
       });
     } catch {
-      // Silently ignore if disallowed or unsupported
+      // Ignore
     }
   }
 
@@ -253,19 +256,16 @@
     const itemRank = ENERGY_LEVELS[item.energy]?.rank || 2;
     const userRank = ENERGY_LEVELS[targetEnergy]?.rank || 2;
 
-    // Energy compatibility
     if (itemRank === userRank) score += 24;
     else if (itemRank < userRank) score += 12;
     else if (itemRank - userRank === 1) score -= 28;
     else score -= 54;
 
-    // Strict time fit priority
     const itemMin = Number(item.minutes) || 15;
     if (itemMin <= targetTime) score += 30;
     else if (itemMin <= targetTime + 10) score -= 8;
     else score -= 34;
 
-    // Gentle rotation: items not touched recently get a boost so nothing is forgotten
     if (!item.lastTouchedAt) {
       score += 14;
     } else {
@@ -291,13 +291,11 @@
       }
     }
 
-    // Prefer items whose duration fits targetTime when available
     const timeFitting = pool.filter((it) => (Number(it.minutes) || 15) <= ui.selectedTime);
     if (timeFitting.length > 0) {
       pool = timeFitting;
     }
 
-    // If tired, prefer non-high-energy if available
     if (ui.selectedEnergy === 'low') {
       const gentle = pool.filter((it) => it.energy !== 'high');
       if (gentle.length > 0) pool = gentle;
@@ -340,7 +338,7 @@
       }
     }
 
-    const totalBudget = ui.selectedTime; // 60 or 120
+    const totalBudget = ui.selectedTime;
     const slotCount = totalBudget >= 120 ? Math.min(3, pool.length) : Math.min(2, pool.length);
 
     let desiredCats;
@@ -396,13 +394,29 @@
     document.documentElement.setAttribute('data-theme', state.theme);
     $('themeIcon').textContent = state.theme === 'dark' ? '☀' : '☾';
     const meta = $('metaThemeColor');
-    if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#0A261B' : '#F7F4D5');
+    if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#3A3560' : '#CFC8E4');
+    if (ui.activeView === 'balans') renderBalans();
   }
 
   function renderMasthead() {
     const now = new Date();
     $('mastheadDate').textContent = formatAzDate(now);
-    $('greetingEyebrow').textContent = greetingForHour(now.getHours());
+    const heroIntro = document.querySelector('.hero-giris');
+
+    if (ui.activeView === 'kompas') {
+      $('greetingEyebrow').textContent = greetingForHour(now.getHours());
+      $('homeHeadline').textContent = 'İndi nə edək?';
+      $('heroSubtitle').textContent = 'Alaqaranlıq göl kimi sakit — yalnız ilk kiçik addım.';
+      heroIntro.classList.remove('is-compact');
+    } else if (ui.activeView === 'anbar') {
+      $('greetingEyebrow').textContent = 'Ağlındakı hər şey güvəndə';
+      $('homeHeadline').textContent = 'Anbar';
+      heroIntro.classList.add('is-compact');
+    } else {
+      $('greetingEyebrow').textContent = 'Günahkarlıq yoxdur';
+      $('homeHeadline').textContent = 'Balans';
+      heroIntro.classList.add('is-compact');
+    }
   }
 
   function syncVisibleResultsWithVault() {
@@ -426,7 +440,6 @@
         ui.currentBlock = [];
       } else {
         showBlockResult(validSlots);
-        return;
       }
     }
   }
@@ -470,16 +483,14 @@
     const isBlock = ui.planMode === 'block';
     $('modeHint').textContent = isBlock ? 'Mini-Blok (2–3 iş)' : 'Tək fokus';
     $('spinBtnLabel').textContent = isBlock ? 'Balanslı Mini-Blok qur' : 'Mənə yön göstər';
-    document.querySelectorAll('#planModeSwitch .mini-seg').forEach((btn) => {
-      btn.classList.toggle('is-selected', btn.dataset.planmode === ui.planMode);
-    });
+    setPressedGroup('#planModeSwitch button', (btn) => btn.dataset.planmode === ui.planMode);
   }
 
   function spinCompassIcon() {
-    const svg = $('brandCompass');
-    svg.classList.remove('is-spinning');
-    void svg.offsetWidth;
-    svg.classList.add('is-spinning');
+    const el = $('brandCompass');
+    el.classList.remove('is-spinning');
+    void el.offsetWidth;
+    el.classList.add('is-spinning');
   }
 
   function showSingleResult(item) {
@@ -488,10 +499,7 @@
     const cat = CATEGORIES[item.category] || CATEGORIES.hobbi;
     const en = ENERGY_LEVELS[item.energy] || ENERGY_LEVELS.medium;
 
-    const tag = $('resCatTag');
-    tag.textContent = cat.label;
-    tag.className = `ink-tag ${cat.tagClass}`;
-
+    $('resCatTag').textContent = cat.label;
     $('resMeta').textContent = `${en.label} · ~${item.minutes || 15} dəq`;
     $('resTitle').textContent = item.title;
 
@@ -534,20 +542,20 @@
       const cat = CATEGORIES[item.category] || CATEGORIES.hobbi;
 
       const li = document.createElement('li');
-      li.className = 'block-slot';
+      li.className = 'blok-setir';
       li.innerHTML = `
-        <div class="block-slot-main">
-          <div class="block-slot-meta">
-            <span class="ink-tag ${cat.tagClass}">${cat.label}</span>
-            <span>${idx + 1}-ci addım · ${slot.minutes} dəq</span>
+        <div class="blok-setir-esas">
+          <div class="blok-setir-ust">
+            <span class="sahe-damga ${cat.stampClass}">${cat.label}</span>
+            <span class="say">${idx + 1}-ci addım · ${slot.minutes} dəq</span>
           </div>
-          <h3 class="block-slot-title"></h3>
-          <p class="block-slot-step"></p>
+          <h3 class="blok-setir-basliq"></h3>
+          <p class="blok-setir-addim"></p>
         </div>
-        <button class="slot-swap-btn" type="button" data-swap-idx="${idx}">Dəyiş</button>
+        <button class="mini-duyme" type="button" data-swap-idx="${idx}">Dəyiş</button>
       `;
-      li.querySelector('.block-slot-title').textContent = item.title;
-      li.querySelector('.block-slot-step').textContent = effectiveStep(item);
+      li.querySelector('.blok-setir-basliq').textContent = item.title;
+      li.querySelector('.blok-setir-addim').textContent = effectiveStep(item);
       list.appendChild(li);
     });
 
@@ -589,7 +597,7 @@
 
     if (filtered.length === 0) {
       const empty = document.createElement('div');
-      empty.className = 'anbar-empty';
+      empty.className = 'anbar-bos';
       empty.textContent = isArchive
         ? 'Arxivdə hələ tamamlanmış iş yoxdur.'
         : 'Burada hələ kart yoxdur. Yuxarıdakı "+ Tez at" ilə 3 saniyəyə əlavə edə bilərsən.';
@@ -601,26 +609,26 @@
       const cat = CATEGORIES[item.category] || CATEGORIES.hobbi;
       const en = ENERGY_LEVELS[item.energy] || ENERGY_LEVELS.medium;
       const row = document.createElement('div');
-      row.className = 'anbar-item';
+      row.className = 'anbar-setir';
 
       row.innerHTML = `
-        <div class="anbar-item-body" data-edit-id="${item.id}">
-          <div class="anbar-item-top">
-            <span class="ink-tag ${cat.tagClass}">${cat.label}</span>
-            <span class="anbar-item-meta">${en.label} · ${item.minutes || 15} dəq</span>
+        <div class="anbar-setir-govde" data-edit-id="${item.id}">
+          <div class="anbar-setir-ust">
+            <span class="sahe-damga ${cat.stampClass}">${cat.label}</span>
+            <span class="anbar-setir-muddet">${en.label} · ${item.minutes || 15} dəq</span>
           </div>
-          <h3 class="anbar-item-title"></h3>
-          <p class="anbar-item-step"></p>
+          <h3 class="anbar-setir-basliq"></h3>
+          <p class="anbar-setir-addim"></p>
         </div>
-        <div class="anbar-item-actions">
+        <div>
           ${item.archived
-            ? `<button class="anbar-go-btn" type="button" data-restore-id="${item.id}">Qaytar</button>`
-            : `<button class="anbar-go-btn" type="button" data-start-id="${item.id}">Başla</button>`
+            ? `<button class="kicik-duyme" type="button" data-restore-id="${item.id}">Qaytar</button>`
+            : `<button class="esas kicik-duyme" type="button" data-start-id="${item.id}">Başla</button>`
           }
         </div>
       `;
-      row.querySelector('.anbar-item-title').textContent = item.title;
-      row.querySelector('.anbar-item-step').textContent = effectiveStep(item);
+      row.querySelector('.anbar-setir-basliq').textContent = item.title;
+      row.querySelector('.anbar-setir-addim').textContent = effectiveStep(item);
       listEl.appendChild(row);
     });
   }
@@ -635,34 +643,32 @@
     winsEl.innerHTML = '';
 
     if (todayLogs.length === 0) {
-      winsEl.innerHTML = '<p class="wins-empty">Bu gün hələ ilk 5 dəqiqəni açmamısan — heç bir təzyiq yoxdur, hazır olanda Kompas buradadır.</p>';
+      winsEl.innerHTML = '<p class="qeyd">Bu gün hələ ilk 5 dəqiqəni açmamısan — heç bir təzyiq yoxdur, hazır olanda Kompas buradadır.</p>';
     } else {
       todayLogs.slice().reverse().forEach((log) => {
         const div = document.createElement('div');
-        div.className = 'win-row';
+        div.className = 'qelebe-setir';
         const timeStr = new Date(log.timestamp).toLocaleTimeString('az-AZ', { hour: '2-digit', minute: '2-digit' });
         div.innerHTML = `
-          <span class="win-row-title"></span>
-          <div class="win-row-right">
-            <span class="win-row-meta">${log.minutes} dəq · ${timeStr}</span>
-            <button class="win-remove-btn" type="button" data-remove-log="${log.id}" aria-label="Qeydi sil" title="Sil">✕</button>
+          <span class="qelebe-ad"></span>
+          <div class="qelebe-sag">
+            <span class="say qelebe-vaxt">${log.minutes} dəq · ${timeStr}</span>
+            <button class="qelebe-sil" type="button" data-remove-log="${log.id}" aria-label="Qeydi sil" title="Sil">✕</button>
           </div>
         `;
-        div.querySelector('.win-row-title').textContent = log.title;
+        div.querySelector('.qelebe-ad').textContent = log.title;
         winsEl.appendChild(div);
       });
     }
 
-    // Last 7 days balance
+    // Last 7 days balance using authentic dil.css .sutun pointed watercolor bars!
     const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const weekLogs = state.logs.filter((l) => l.timestamp >= cutoff);
     $('weekTotalStat').textContent = `${weekLogs.length} sessiya`;
 
-    const counts = { vacib: 0, inkisaf: 0, hobbi: 0, kicik: 0 };
     const minsByCat = { vacib: 0, inkisaf: 0, hobbi: 0, kicik: 0 };
     weekLogs.forEach((l) => {
       const c = CATEGORIES[l.category] ? l.category : 'hobbi';
-      counts[c] += 1;
       minsByCat[c] += l.minutes || 0;
     });
 
@@ -670,20 +676,17 @@
     const barsEl = $('weeklyBalanceBars');
     barsEl.innerHTML = '';
 
+    const isDark = state.theme === 'dark';
     Object.entries(CATEGORIES).forEach(([key, meta]) => {
       const m = minsByCat[key];
-      const cnt = counts[key];
-      const pct = Math.min(100, Math.round((m / maxMins) * 100));
+      const pct = m > 0 ? Math.max(14, Math.min(100, Math.round((m / maxMins) * 100))) : 4;
+      const barColor = isDark ? meta.barDark : meta.barLight;
       const row = document.createElement('div');
-      row.className = 'bal-row';
+      row.className = 'sutun';
       row.innerHTML = `
-        <div class="bal-row-top">
-          <span class="bal-row-name">${meta.label}</span>
-          <span class="bal-row-val">${cnt} toxunuş · ${m} dəq</span>
-        </div>
-        <div class="bal-track">
-          <div class="bal-fill ${meta.fillClass}" style="width: ${m > 0 ? Math.max(8, pct) : 0}%"></div>
-        </div>
+        <b>${meta.label}</b>
+        <i style="--n:${pct}%;--reng:${barColor};opacity:${m > 0 ? 1 : 0.25}"></i>
+        <span class="say">${m} dəq</span>
       `;
       barsEl.appendChild(row);
     });
@@ -710,9 +713,7 @@
     f.checkpointReached = false;
 
     const cat = CATEGORIES[item.category] || CATEGORIES.hobbi;
-    const tag = $('focusCatTag');
-    tag.textContent = cat.label;
-    tag.className = `ink-tag ${cat.tagClass}`;
+    $('focusCatTag').textContent = cat.label;
     $('focusTitle').textContent = item.title;
     $('focusMicroStep').textContent = effectiveStep(item);
 
@@ -738,9 +739,7 @@
   }
 
   function syncQuickDurationPills(activeMins) {
-    document.querySelectorAll('#timerQuickPills .mini-pill').forEach((btn) => {
-      btn.classList.toggle('is-selected', Number(btn.dataset.mins) === activeMins);
-    });
+    setPressedGroup('#timerQuickPills button', (btn) => Number(btn.dataset.mins) === activeMins);
   }
 
   function advanceTimerFromWallClock() {
@@ -865,7 +864,6 @@
 
     $('bookmarkModal').hidden = true;
 
-    // Advance to next valid non-archived slot in Mini-Blok if any
     const f = ui.focus;
     if (f.blockQueue) {
       let nextIdx = f.blockIndex + 1;
@@ -1106,9 +1104,10 @@
     document.querySelectorAll('.view').forEach((sec) => {
       sec.classList.toggle('is-active', sec.id === `view-${viewName}`);
     });
-    document.querySelectorAll('.nav-item').forEach((btn) => {
+    document.querySelectorAll('.nav-duyme').forEach((btn) => {
       btn.classList.toggle('is-active', btn.dataset.view === viewName);
     });
+    renderMasthead();
     if (viewName === 'anbar') renderAnbar();
     if (viewName === 'balans') renderBalans();
     if (viewName === 'kompas') {
@@ -1126,53 +1125,46 @@
 
   /* ---------------- Event Wiring ---------------- */
   function bindEvents() {
-    // Theme toggle
     $('themeToggle').addEventListener('click', () => {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       saveState();
       applyTheme();
     });
 
-    // Bottom navigation
-    document.querySelectorAll('.nav-item').forEach((btn) => {
+    document.querySelectorAll('.nav-duyme').forEach((btn) => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
 
-    // Time selector
     document.querySelectorAll('[data-time]').forEach((btn) => {
       btn.addEventListener('click', () => {
         ui.selectedTime = Number(btn.dataset.time);
-        document.querySelectorAll('[data-time]').forEach((b) => b.classList.toggle('is-selected', b === btn));
+        setPressedGroup('[data-time]', (b) => b === btn);
         ui.planMode = ui.selectedTime >= 60 && activeItems().length >= 2 ? 'block' : 'single';
         renderHomeState();
       });
     });
 
-    // Energy selector
     document.querySelectorAll('[data-energy]').forEach((btn) => {
       btn.addEventListener('click', () => {
         ui.selectedEnergy = btn.dataset.energy;
-        document.querySelectorAll('[data-energy]').forEach((b) => b.classList.toggle('is-selected', b === btn));
+        setPressedGroup('[data-energy]', (b) => b === btn);
       });
     });
 
-    // Category filter on home
     document.querySelectorAll('[data-cat]').forEach((btn) => {
       btn.addEventListener('click', () => {
         ui.selectedCat = btn.dataset.cat;
-        document.querySelectorAll('[data-cat]').forEach((b) => b.classList.toggle('is-selected', b === btn));
+        setPressedGroup('[data-cat]', (b) => b === btn);
       });
     });
 
-    // Plan mode switch (single vs block)
-    document.querySelectorAll('#planModeSwitch .mini-seg').forEach((btn) => {
+    document.querySelectorAll('#planModeSwitch button').forEach((btn) => {
       btn.addEventListener('click', () => {
         ui.planMode = btn.dataset.planmode;
         syncModeUI();
       });
     });
 
-    // Primary Compass CTA
     $('spinBtn').addEventListener('click', () => {
       spinCompassIcon();
       if (ui.planMode === 'block' && ui.selectedTime >= 60 && activeItems().length >= 2) {
@@ -1189,7 +1181,6 @@
       }
     });
 
-    // Single result actions
     $('startSingleBtn').addEventListener('click', () => {
       if (ui.currentCardId) startFocusForCard(ui.currentCardId, null, 0);
     });
@@ -1211,7 +1202,6 @@
     $('backToControlsBtn').addEventListener('click', resetToControls);
     $('backFromBlockBtn').addEventListener('click', resetToControls);
 
-    // Block result actions
     $('rebuildBlockBtn').addEventListener('click', () => {
       spinCompassIcon();
       const slots = buildMiniBlock();
@@ -1247,12 +1237,10 @@
       showBlockResult(ui.currentBlock);
     });
 
-    // Empty state shortcuts
     $('emptyQuickAddBtn').addEventListener('click', openDumpModal);
     $('emptyImportBtn').addEventListener('click', () => $('jsonFileInput').click());
     $('emptyDemoBtn').addEventListener('click', addDemoItems);
 
-    // Anbar search & filters
     $('anbarSearch').addEventListener('input', (e) => {
       ui.anbarSearch = e.target.value;
       renderAnbar();
@@ -1262,9 +1250,7 @@
       const btn = e.target.closest('[data-anbar-cat]');
       if (!btn) return;
       ui.anbarFilter = btn.dataset.anbarCat;
-      document.querySelectorAll('#anbarFilterChips .filter-chip').forEach((b) => {
-        b.classList.toggle('is-selected', b === btn);
-      });
+      setPressedGroup('#anbarFilterChips button', (b) => b === btn);
       renderAnbar();
     });
 
@@ -1293,7 +1279,6 @@
       }
     });
 
-    // Balans win deletion & safe vault reset
     $('todayWinsList').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-remove-log]');
       if (!btn) return;
@@ -1308,7 +1293,7 @@
       if (!ui.clearVaultArmed) {
         ui.clearVaultArmed = true;
         const btn = $('clearVaultBtn');
-        btn.textContent = 'Təsdiqlə: Hamısını sil';
+        btn.textContent = 'Təsdiqlə: Sil';
         btn.classList.add('is-armed');
         ui.clearVaultTimer = setTimeout(disarmClearVault, 3500);
         return;
@@ -1321,7 +1306,6 @@
       showToast('Anbar təmizləndi.');
     });
 
-    // Focus overlay controls
     $('focusExitBtn').addEventListener('click', closeFocusOverlay);
 
     $('soundToggleBtn').addEventListener('click', () => {
@@ -1359,7 +1343,6 @@
     $('cancelBookmarkBtn').addEventListener('click', cancelBookmarkAndResumeFocus);
     $('saveBookmarkBtn').addEventListener('click', commitSessionAndBookmark);
 
-    // Sync wall-clock timer immediately when waking phone screen / returning to tab
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && ui.focus.active && !ui.focus.paused) {
         advanceTimerFromWallClock();
@@ -1367,22 +1350,18 @@
       }
     });
 
-    // Quick Dump button & modal
     $('openDumpBtn').addEventListener('click', openDumpModal);
     $('dumpCatChips').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-dump-cat]');
       if (!btn) return;
       ui.dumpCat = btn.dataset.dumpCat;
-      document.querySelectorAll('#dumpCatChips .filter-chip').forEach((b) => {
-        b.classList.toggle('is-selected', b === btn);
-      });
+      setPressedGroup('#dumpCatChips button', (b) => b === btn);
     });
     $('saveDumpBtn').addEventListener('click', saveQuickDump);
     $('dumpTitleInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') saveQuickDump();
     });
 
-    // Full card editor + 2-tap safe delete
     $('cardForm').addEventListener('submit', saveCardForm);
     $('deleteCardBtn').addEventListener('click', () => {
       const id = $('editCardId').value;
@@ -1405,7 +1384,6 @@
       showToast('Kart silindi.');
     });
 
-    // Close modal buttons, backdrop click & Escape key
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
       btn.addEventListener('click', () => {
         disarmDeleteBtn();
@@ -1413,7 +1391,7 @@
       });
     });
 
-    document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+    document.querySelectorAll('.pencereler-arxa').forEach((bd) => {
       bd.addEventListener('click', (e) => {
         if (e.target !== bd) return;
         if (bd.id === 'bookmarkModal') {
@@ -1437,7 +1415,6 @@
       }
     });
 
-    // Backup & import
     $('exportJsonBtn').addEventListener('click', exportBackup);
     $('importJsonBtn').addEventListener('click', () => $('jsonFileInput').click());
     $('loadSampleBtn').addEventListener('click', addDemoItems);

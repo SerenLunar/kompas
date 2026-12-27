@@ -1,10 +1,14 @@
-const CACHE_NAME = 'kompas-v1.2.0';
+const CACHE_NAME = 'kompas-v2.0.0';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=1.2.0',
-  './app.js?v=1.2.0',
+  './dil.css?v=2.0.0',
+  './styles.css?v=2.0.0',
+  './app.js?v=2.0.0',
   './manifest.json',
+  './zencir.svg',
+  './ulduz.svg',
+  './qu.png',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png'
@@ -13,7 +17,6 @@ const ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      // Bypass browser HTTP disk cache (e.g. GitHub Pages max-age=600) on SW upgrade
       const requests = ASSETS.map((url) => new Request(url, { cache: 'reload' }));
       await Promise.all(
         requests.map(async (req) => {
@@ -47,8 +50,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first with revalidation so deploys take effect immediately,
-  // with full offline fallback to Service Worker cache.
   event.respondWith(
     fetch(new Request(request, { cache: 'no-cache' }))
       .then((response) => {

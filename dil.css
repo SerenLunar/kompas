@@ -1,0 +1,48 @@
+/* QU GÖLÜ, akvarel — Xədicənin vizual dili, v5 (2026-12-27)
+   Bu qovluğu işin yanına köçür. Rəng və şrifti yalnız dəyişənlərdən götür. İnternet lazım deyil. */
+:root{
+  color-scheme:light dark;
+  --gece:#3A3560; --gol:#5F6A97; --yasemen:#CFC8E4; --buz:#C9D6E8; --lecek:#EBC9D6; --adacayi:#A9B8A0; --inci:#EFE3EE; --sedef:#FAF6F7; --mercan:#B2455B;
+  --fon:light-dark(#FAF6F7,#2B2850); --kagiz:light-dark(#FFFFFF,#3B3768); --metn:light-dark(#3A3560,#FAF6F7); --metn-2:light-dark(#655F86,#CFC6EE);
+  --xett:light-dark(#3A3560,#EFE3EE); --esas:light-dark(#3A3560,#EFE3EE); --esas-ustu:light-dark(#FAF6F7,#3A3560); --vurgu:light-dark(#B2455B,#F0BDCB);
+  --basliq:"Palatino Linotype",Palatino,serif; --yazi:"Segoe UI",system-ui,sans-serif; --reqem:Bahnschrift,"Segoe UI",sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--fon);color:var(--metn);font:16px/1.55 var(--yazi);overflow-x:clip}
+h1,h2,h3{font-family:var(--basliq);font-weight:400;font-style:italic;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(46px,8vw,104px);letter-spacing:-.02em} h2{font-size:clamp(32px,4.6vw,56px);letter-spacing:-.01em} h3{font-size:22px;font-weight:700}
+p{margin:0;max-width:64ch} a{color:inherit;text-underline-offset:3px} img{max-width:100%}
+.zolaq{position:relative;padding:clamp(40px,6vw,76px) max(5vw,16px)} .ic{max-width:1120px;margin-inline:auto}
+.yigin{display:grid;gap:16px} .cerge{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.iki{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:40px;align-items:center}
+/* rəng sahələri */
+.gece,.gol{color:#FAF6F7;--esas:#EFE3EE;--esas-ustu:#3A3560} .gece{background:#3A3560} .gol{background:#5F6A97}
+.yasemen,.lecek,.buz{color:#3A3560;--esas:#3A3560;--esas-ustu:#FAF6F7} .yasemen{background:#CFC8E4} .lecek{background:#EBC9D6} .buz{background:#C9D6E8}
+.gece,.gol,.yasemen,.lecek,.buz{--metn-2:currentColor;--xett:currentColor;--vurgu:currentColor}
+/* sədəf yazı: yalnız tünd fonda, əsas başlıqda */
+.sedef{background:linear-gradient(100deg,#fff 8%,#F9C9DA 34%,#D9CBF7 58%,#C6EDF0 80%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.04em .08em .16em 0}
+/* zəncir: bölmənin yuxarı kənarından sallanır */
+.zencir{padding-top:clamp(96px,10vw,120px)} .zencir::before{content:"";position:absolute;inset:-12px 0 auto;height:82px;background:url("zencir.svg") 50% 0/280px 82px repeat-x}
+/* vərəq: içəri oyulmuş künc, qızılı incə xətt, üstdə ulduz */
+.vereq{position:relative;background:var(--kagiz);color:var(--metn);padding:34px 32px 28px;-webkit-mask:var(--o);mask:var(--o);--o:radial-gradient(circle 20px at 0 0,#0000 98%,#000) 0 0/51% 51% no-repeat,radial-gradient(circle 20px at 100% 0,#0000 98%,#000) 100% 0/51% 51% no-repeat,radial-gradient(circle 20px at 0 100%,#0000 98%,#000) 0 100%/51% 51% no-repeat,radial-gradient(circle 20px at 100% 100%,#0000 98%,#000) 100% 100%/51% 51% no-repeat;color:light-dark(#3A3560,#FAF6F7);--xett:light-dark(#3A3560,#EFE3EE)}
+.vereq::before{content:"";position:absolute;inset:9px 26px;border-block:1.5px solid #B7A9BD;pointer-events:none} .vereq::after{content:"";position:absolute;inset:26px 9px;border-inline:1.5px solid #B7A9BD;pointer-events:none}
+.etiket{font:700 15px var(--yazi);color:light-dark(#B2455B,#F0BDCB);display:inline-flex;gap:8px;align-items:center} .etiket::before{content:"";width:18px;height:18px;background:url("ulduz.svg") center/contain}
+.ulduz{display:inline-block;width:34px;aspect-ratio:1;background:url("ulduz.svg") center/contain no-repeat}
+/* idarəetmə: daş kimi yonulmuş uc */
+button,.duyme{font:600 16px/1.2 var(--yazi);min-height:46px;padding:11px 26px;border:0;border-radius:0;background:color-mix(in srgb,currentColor 13%,transparent);color:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;clip-path:polygon(13px 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,13px 100%,0 50%)}
+button:hover,.duyme:hover{text-decoration:underline;text-underline-offset:4px} button:focus-visible,.duyme:focus-visible{outline:0;box-shadow:inset 0 0 0 3px #EBC9D6;text-decoration:underline}
+.esas,button[aria-pressed=true]{background:var(--esas);color:var(--esas-ustu)} button:disabled{opacity:.5;cursor:default;text-decoration:none}
+input,select,textarea{font:16px/1.4 var(--yazi);width:100%;min-height:46px;padding:10px 12px;border:0;border-bottom:2px solid var(--xett);border-radius:0;background:var(--kagiz);color:light-dark(#3A3560,#FAF6F7)} input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #EBC9D6;outline-offset:2px}
+label{display:grid;gap:6px;font-weight:600} kbd{font:14px var(--reqem);border:1px solid;padding:1px 6px} .xeta{color:var(--vurgu);font-weight:600}
+/* data */
+.reqem{font:300 clamp(56px,9vw,104px)/.95 var(--reqem)} .cedvel{overflow-x:auto} table{width:100%;border-collapse:collapse} th{text-align:start;border-bottom:2px solid var(--xett)} td{border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent)} th,td{padding:10px 12px 10px 0} .say{text-align:end;font-family:var(--reqem);font-variant-numeric:tabular-nums}
+.sutun{display:grid;grid-template-columns:minmax(76px,auto) 1fr 44px;gap:10px;align-items:center} .sutun i{height:22px;width:var(--n);background:var(--reng,#A79CCB);clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%)} .qeyd{font-size:14px;color:var(--metn-2)}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+/* akvarel: rəng sahələri yumşaq ləkəli, üstündə kağız dənəsi */
+.zolaq::after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .26 0 0 0 0 .42 0 0 0 .5 -.16'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.3}
+.zolaq>*{position:relative;z-index:1}
+.yasemen{background:radial-gradient(60% 90% at 12% 20%,#E9D3E3,#0000),radial-gradient(55% 80% at 88% 80%,#BFCBE6,#0000),#CFC8E4}
+.lecek{background:radial-gradient(60% 90% at 85% 15%,#D9CDE9,#0000),radial-gradient(50% 80% at 10% 90%,#F6E2E4,#0000),#EBC9D6}
+.gece{background:radial-gradient(60% 90% at 80% 20%,#5B5488,#0000),#3A3560}
+.akvarel{display:block;-webkit-mask:radial-gradient(closest-side,#000 62%,#0000);mask:radial-gradient(closest-side,#000 62%,#0000)}  /* fonlu şəklin kənarını əridir */
