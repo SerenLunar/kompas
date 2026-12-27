@@ -10,7 +10,7 @@
   <title>Kompas — İlk 5 Dəqiqə</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
-  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -38,6 +38,10 @@
         <p class="masthead-date" id="mastheadDate">—</p>
       </div>
       <div class="masthead-actions">
+        <button class="quick-dump-btn" id="openDumpBtn" type="button" aria-label="Tez fikir at">
+          <span class="quick-dump-plus" aria-hidden="true">+</span>
+          <span>Tez at</span>
+        </button>
         <button class="icon-btn" id="themeToggle" type="button" aria-label="Gündüz və gecə rejimini dəyiş" title="Tema">
           <span class="theme-icon" id="themeIcon">☾</span>
         </button>
@@ -107,7 +111,7 @@
                 <button class="mini-seg is-selected" data-planmode="block" type="button">Mini-Blok</button>
               </div>
             </div>
-            <div class="scroll-chips" role="radiogroup" aria-label="İstiqamət seçimi">
+            <div class="chip-wrap" role="radiogroup" aria-label="İstiqamət seçimi">
               <button class="filter-chip is-selected" data-cat="all" type="button">Qarışıq</button>
               <button class="filter-chip" data-cat="vacib" type="button">Vacib</button>
               <button class="filter-chip" data-cat="inkisaf" type="button">İnkişaf</button>
@@ -190,7 +194,7 @@
 
         <div class="anbar-tools">
           <input class="search-input" id="anbarSearch" type="search" placeholder="Axtar (məs: PL-300, anime, kitab)..." autocomplete="off" />
-          <div class="scroll-chips" id="anbarFilterChips">
+          <div class="chip-wrap" id="anbarFilterChips">
             <button class="filter-chip is-selected" data-anbar-cat="all" type="button">Hamısı</button>
             <button class="filter-chip" data-anbar-cat="vacib" type="button">Vacib</button>
             <button class="filter-chip" data-anbar-cat="inkisaf" type="button">İnkişaf</button>
@@ -241,18 +245,13 @@
             <button class="btn btn-primary btn-sm" id="importJsonBtn" type="button">JSON Yüklə (İmport)</button>
             <button class="btn btn-outline btn-sm" id="exportJsonBtn" type="button">Ehtiyat nüsxə (Export)</button>
             <button class="btn btn-ghost btn-sm" id="loadSampleBtn" type="button">Nümunə kartlar əlavə et</button>
+            <button class="btn btn-danger-ghost btn-sm" id="clearVaultBtn" type="button">Anbarı təmizlə</button>
           </div>
           <input type="file" id="jsonFileInput" accept=".json,application/json" hidden />
         </div>
       </section>
 
     </main>
-
-    <!-- Quick Brain Dump FAB -->
-    <button class="fab-dump" id="openDumpBtn" type="button" aria-label="Tez fikir at">
-      <span class="fab-plus">+</span>
-      <span class="fab-text">Tez at</span>
-    </button>
 
     <!-- Bottom Thumb-Friendly Navigation -->
     <nav class="bottom-nav" aria-label="Əsas naviqasiya">
@@ -322,6 +321,7 @@
           <button class="mini-pill" data-mins="10" type="button">10 dəq</button>
           <button class="mini-pill" data-mins="15" type="button">15 dəq</button>
           <button class="mini-pill" data-mins="25" type="button">25 dəq</button>
+          <button class="mini-pill" data-mins="45" type="button">45 dəq</button>
         </div>
 
         <!-- 5-min Soft Checkpoint Prompt -->
@@ -346,9 +346,12 @@
   <!-- MODAL: COMPLETION & BOOKMARK ("ƏLFƏCİN") -->
   <div class="modal-backdrop" id="bookmarkModal" hidden role="dialog" aria-modal="true" aria-labelledby="bookmarkHeading">
     <div class="modal-sheet">
-      <p class="eyebrow">QƏLƏBƏ QEYD OLUNDU</p>
+      <div class="modal-head-row">
+        <p class="eyebrow" style="margin:0">QƏLƏBƏ QEYD OLUNUR</p>
+        <button class="btn-text btn-text-sm" id="cancelBookmarkBtn" type="button">← Sessiyaya qayıt</button>
+      </div>
       <h3 class="modal-title" id="bookmarkHeading">Afərin — hərəkətə keçdin.</h3>
-      <p class="modal-sub" id="bookmarkSummary">Bugünkü qələbələrə əlavə edildi.</p>
+      <p class="modal-sub" id="bookmarkSummary">Bugünkü qələbələrə əlavə edilir.</p>
 
       <label class="field-label" for="nextStepInput">
         Növbəti dəfə haradan davam edəcəksən? <span class="opt">(istəyə bağlı əlfəcin)</span>
@@ -378,7 +381,7 @@
       <input class="text-input" id="dumpTitleInput" type="text" placeholder="Məs: Yeni animeyə bax, PL-300 test et, klaviatura seç..." autocomplete="off" />
 
       <div class="dump-row">
-        <div class="scroll-chips" id="dumpCatChips">
+        <div class="chip-wrap" id="dumpCatChips">
           <button class="filter-chip" data-dump-cat="vacib" type="button">Vacib</button>
           <button class="filter-chip" data-dump-cat="inkisaf" type="button">İnkişaf</button>
           <button class="filter-chip is-selected" data-dump-cat="hobbi" type="button">Hobbi</button>
@@ -435,7 +438,9 @@
         <select class="select-input" id="editMinutes">
           <option value="10">5–10 dəq (çox qısa)</option>
           <option value="15">15 dəq</option>
-          <option value="25">25–30 dəq</option>
+          <option value="20">20 dəq</option>
+          <option value="25">25 dəq</option>
+          <option value="30">30 dəq</option>
           <option value="45">45 dəq</option>
           <option value="60">60+ dəq</option>
         </select>
