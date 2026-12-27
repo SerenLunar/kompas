@@ -6,6 +6,9 @@
   'use strict';
 
   const STORAGE_KEY = 'kompas.v1.state';
+  const BROKEN_KEY = 'kompas.v1.zedelenmis';
+  const OUTSIDE_KEY = 'kompas.v1.kenarYedek';
+  const SNOOZE_KEY = 'kompas.v1.yedekSonra';
   const CIRCUMFERENCE = 2 * Math.PI * 96; // 603.19
   const MINUTE_OPTIONS = [10, 15, 20, 25, 30, 45, 60];
 
@@ -120,6 +123,11 @@
         logs: Array.isArray(parsed.logs) ? parsed.logs : []
       };
     } catch {
+      // Zədələnmiş yazını silmirik: üstünə yazılmazdan əvvəl kənara qoyulur.
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) localStorage.setItem(BROKEN_KEY, raw);
+      } catch { /* yaddaş əlçatan deyil */ }
       return defaultState();
     }
   }
@@ -130,6 +138,208 @@
     } catch {
       showToast('Yaddaşa yazmaq mümkün olmadı.');
     }
+    scheduleDailySnapshot();
+  }
+
+  /* ---------------- Yedək: avtomatik nüsxələr (IndexedDB) ----------------
+     gun-YYYY-MM-DD : günün son halı (14 gün)
+     evvel-<vaxt>   : silmə və bərpadan dərhal əvvəlki hal (son 10)          */
+  const copyOf = (v) => JSON.parse(JSON.stringify(v));
+
+  function snapDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('kompas-yedek', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('nusxe', { keyPath: 'id' });
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function snapRun(mode, work) {
+    const db = await snapDB();
+    try {
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction('nusxe', mode);
+        const req = work(tx.objectStore('nusxe'));
+        tx.oncomplete = () => resolve(req ? req.result : undefined);
+        tx.onerror = tx.onabort = () => reject(tx.error);
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  async function listSnapshots() {
+    try {
+      const all = await snapRun('readonly', (s) => s.getAll());
+      return all.sort((a, b) => b.ts - a.ts);
+    } catch {
+      return [];
+    }
+  }
+
+  async function putSnapshot(id, reason, items, logs) {
+    if (!items.length && !logs.length) return;
+    const snap = { id, reason, ts: Date.now(), items: copyOf(items), logs: copyOf(logs) };
+    try {
+      await snapRun('readwrite', (s) => s.put(snap));
+      const all = await listSnapshots();
+      const old = [
+        ...all.filter((x) => x.id.startsWith('gun-')).slice(14),
+        ...all.filter((x) => x.id.startsWith('evvel-')).slice(10)
+      ];
+      if (old.length) await snapRun('readwrite', (s) => { old.forEach((x) => s.delete(x.id)); });
+    } catch (err) {
+      console.warn('Kompas yedək nüsxəsi yazılmadı:', err);
+    }
+  }
+
+  function snapshotBefore(reason) {
+    return putSnapshot(`evvel-${Date.now()}`, reason, state.items, state.logs);
+  }
+
+  let dailyTimer = null;
+  function scheduleDailySnapshot() {
+    clearTimeout(dailyTimer);
+    dailyTimer = setTimeout(writeDailySnapshot, 1200);
+  }
+
+  async function writeDailySnapshot() {
+    // Boş Anbar günün nüsxəsini əvəz etmir; silmələrin öz "əvvəl" nüsxəsi var.
+    if (state.items.length === 0) return;
+    await putSnapshot(`gun-${dateKeyOf()}`, 'Günün nüsxəsi', state.items, state.logs);
+  }
+
+  // Silinənləri geri qoyur, bu arada edilən yeni dəyişiklikləri saxlayır.
+  function mergeBack(before, now) {
+    const current = new Map(now.map((x) => [x.id, x]));
+    const known = new Set(before.map((x) => x.id));
+    return [...before.map((x) => current.get(x.id) || x), ...now.filter((x) => !known.has(x.id))];
+  }
+
+  function refreshAfterDataChange() {
+    saveState();
+    resetToControls();
+    renderAll();
+  }
+
+  function deleteWithUndo(message, change) {
+    const items = copyOf(state.items);
+    const logs = copyOf(state.logs);
+    snapshotBefore('Silmədən əvvəl');
+    change();
+    showToast(message, 'Geri al', () => {
+      state.items = mergeBack(items, state.items);
+      state.logs = mergeBack(logs, state.logs);
+      refreshAfterDataChange();
+      showToast('Geri qaytarıldı ✓');
+    });
+  }
+
+  async function restoreSnapshot(id) {
+    const snap = (await listSnapshots()).find((x) => x.id === id);
+    if (!snap) {
+      showToast('Bu nüsxə tapılmadı.');
+      return;
+    }
+    const items = copyOf(state.items);
+    const logs = copyOf(state.logs);
+    await snapshotBefore('Bərpadan əvvəl');
+    state.items = copyOf(snap.items);
+    state.logs = copyOf(snap.logs);
+    refreshAfterDataChange();
+    showToast(`${snap.items.length} kart qaytarıldı ✓`, 'Geri al', () => {
+      state.items = items;
+      state.logs = logs;
+      refreshAfterDataChange();
+    });
+  }
+
+  function snapWhen(ts) {
+    const d = new Date(ts);
+    const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    return dateKeyOf(d) === dateKeyOf() ? `Bu gün, ${hm}` : `${formatAzDate(d).split(', ')[1]}, ${hm}`;
+  }
+
+  async function renderBackups() {
+    const all = await listSnapshots();
+    const listEl = $('snapList');
+    listEl.innerHTML = '';
+    all.slice(0, 8).forEach((s) => {
+      const row = document.createElement('div');
+      row.className = 'nusxe-setir';
+      const text = document.createElement('div');
+      const when = document.createElement('b');
+      when.textContent = snapWhen(s.ts);
+      const info = document.createElement('p');
+      info.className = 'qeyd';
+      info.textContent = `${s.reason} · ${s.items.length} kart`;
+      text.append(when, info);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'kicik-duyme';
+      btn.dataset.snapId = s.id;
+      btn.textContent = 'Qaytar';
+      row.append(text, btn);
+      listEl.append(row);
+    });
+    $('snapEmpty').hidden = all.length > 0;
+
+    const last = Number(readFlag(OUTSIDE_KEY));
+    $('outsideStatus').textContent = last
+      ? `Son kənar yedək: ${snapWhen(last)}`
+      : 'Hələ telefondan kənar yedək yoxdur.';
+
+    const best = all.find((s) => s.items.length > 0);
+    const offer = $('emptyRestoreBtn');
+    offer.hidden = !best || state.items.length > 0;
+    if (best) {
+      offer.dataset.snapId = best.id;
+      offer.textContent = `Son nüsxəni qaytar (${best.items.length} kart)`;
+    }
+  }
+
+  /* ---------------- Yedək: telefondan kənara ---------------- */
+  function readFlag(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function writeFlag(key) {
+    try { localStorage.setItem(key, String(Date.now())); } catch { /* yaddaş əlçatan deyil */ }
+  }
+
+  function markOutside() {
+    writeFlag(OUTSIDE_KEY);
+    renderReminder();
+    renderBackups();
+  }
+
+  async function shareBackup() {
+    // Android paylaşma pəncərəsi .json qəbul etmədiyi üçün eyni məzmun .txt kimi gedir.
+    const file = new File([JSON.stringify(state, null, 2)], `kompas-yedek-${dateKeyOf()}.txt`, { type: 'text/plain' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'Kompas yedəyi' });
+        markOutside();
+        showToast('Yedək ötürüldü ✓');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    exportBackup();
+  }
+
+  function renderReminder() {
+    const DAY = 86400000;
+    const last = Number(readFlag(OUTSIDE_KEY));
+    const snoozed = Number(readFlag(SNOOZE_KEY));
+    const oldest = state.items.reduce((m, it) => Math.min(m, it.createdAt || Date.now()), Date.now());
+    const due = last ? Date.now() - last > 7 * DAY : Date.now() - oldest > DAY;
+    const show = state.items.length > 0 && due && Date.now() - snoozed > 3 * DAY && !$('compassControls').hidden;
+    $('backupReminder').hidden = !show;
+    $('backupReminderText').textContent = last
+      ? `Son kənar yedəkdən ${Math.floor((Date.now() - last) / DAY)} gün keçib.`
+      : 'Kartların hələ yalnız bu telefondadır.';
   }
 
   /* ---------------- Helpers ---------------- */
@@ -489,6 +699,7 @@
     } else {
       $('vaultWhisper').textContent = `Anbarda ${items.length} iş səni gözləyir — hamısını birdən düşünməyə ehtiyac yoxdur.`;
     }
+    renderReminder();
   }
 
   function syncModeUI() {
@@ -1015,7 +1226,8 @@
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    showToast('Ehtiyat nüsxə endirildi.');
+    markOutside();
+    showToast('Fayl endirildi. Drive-a da qoy.');
   }
 
   function handleJsonImport(file) {
@@ -1101,12 +1313,21 @@
 
   /* ---------------- Toast ---------------- */
   let toastTimer = null;
-  function showToast(msg) {
+  function showToast(msg, actionLabel = '', action = null) {
     const el = $('toast');
     el.textContent = msg;
+    if (action) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bildiris-duyme';
+      btn.textContent = actionLabel;
+      btn.addEventListener('click', () => { el.hidden = true; action(); });
+      el.append(btn);
+    }
+    el.classList.toggle('emelli', Boolean(action));
     el.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, 2800);
+    toastTimer = setTimeout(() => { el.hidden = true; }, action ? 8000 : 2800);
   }
 
   /* ---------------- Navigation ---------------- */
@@ -1121,7 +1342,10 @@
     });
     renderMasthead();
     if (viewName === 'anbar') renderAnbar();
-    if (viewName === 'balans') renderBalans();
+    if (viewName === 'balans') {
+      renderBalans();
+      renderBackups();
+    }
     if (viewName === 'kompas') {
       syncVisibleResultsWithVault();
       renderHomeState();
@@ -1133,6 +1357,7 @@
     renderHomeState();
     renderAnbar();
     renderBalans();
+    renderBackups();
   }
 
   /* ---------------- Event Wiring ---------------- */
@@ -1295,10 +1520,11 @@
       const btn = e.target.closest('[data-remove-log]');
       if (!btn) return;
       const logId = btn.dataset.removeLog;
-      state.logs = state.logs.filter((l) => l.id !== logId);
-      saveState();
-      renderBalans();
-      showToast('Qeyd silindi.');
+      deleteWithUndo('Qeyd silindi.', () => {
+        state.logs = state.logs.filter((l) => l.id !== logId);
+        saveState();
+        renderBalans();
+      });
     });
 
     $('clearVaultBtn').addEventListener('click', () => {
@@ -1311,11 +1537,10 @@
         return;
       }
       disarmClearVault();
-      state.items = [];
-      saveState();
-      resetToControls();
-      renderAll();
-      showToast('Anbar təmizləndi.');
+      deleteWithUndo('Anbar təmizləndi.', () => {
+        state.items = [];
+        refreshAfterDataChange();
+      });
     });
 
     $('focusExitBtn').addEventListener('click', closeFocusOverlay);
@@ -1388,12 +1613,13 @@
         return;
       }
       disarmDeleteBtn();
-      state.items = state.items.filter((it) => it.id !== id);
-      saveState();
-      $('editModal').hidden = true;
-      syncVisibleResultsWithVault();
-      renderAll();
-      showToast('Kart silindi.');
+      deleteWithUndo('Kart silindi.', () => {
+        state.items = state.items.filter((it) => it.id !== id);
+        saveState();
+        $('editModal').hidden = true;
+        syncVisibleResultsWithVault();
+        renderAll();
+      });
     });
 
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
@@ -1428,6 +1654,17 @@
     });
 
     $('exportJsonBtn').addEventListener('click', exportBackup);
+    $('shareBackupBtn').addEventListener('click', shareBackup);
+    $('reminderShareBtn').addEventListener('click', shareBackup);
+    $('reminderLaterBtn').addEventListener('click', () => {
+      writeFlag(SNOOZE_KEY);
+      renderReminder();
+    });
+    $('emptyRestoreBtn').addEventListener('click', (e) => restoreSnapshot(e.currentTarget.dataset.snapId));
+    $('snapList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-snap-id]');
+      if (btn) restoreSnapshot(btn.dataset.snapId);
+    });
     $('importJsonBtn').addEventListener('click', () => $('jsonFileInput').click());
     $('loadSampleBtn').addEventListener('click', addDemoItems);
     $('jsonFileInput').addEventListener('change', (e) => {
@@ -1453,4 +1690,9 @@
   bindEvents();
   renderAll();
   registerSW();
+  if (state.items.length > 0) {
+    writeDailySnapshot();
+    // Brauzerdən yer çatmayanda bu datanı silməməyi xahiş edirik.
+    navigator.storage?.persist?.().catch(() => {});
+  }
 })();

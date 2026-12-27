@@ -11,8 +11,8 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./ulduz.svg" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./dil.css?v=2.1.1" />
-  <link rel="stylesheet" href="./styles.css?v=2.1.1" />
+  <link rel="stylesheet" href="./dil.css?v=2.2.0" />
+  <link rel="stylesheet" href="./styles.css?v=2.2.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -75,7 +75,8 @@
             <p class="qeyd">İlk fikrini bura burax və ya öz şəxsi 2027 paketini bir toxunuşla yüklə.</p>
             <div class="yigin bos-duymeler">
               <button class="esas" id="emptyQuickAddBtn" type="button">+ İlk işi əlavə et</button>
-              <button id="emptyImportBtn" type="button">Şəxsi paketi yüklə (JSON)</button>
+              <button id="emptyRestoreBtn" type="button" hidden>Son nüsxəni qaytar</button>
+              <button id="emptyImportBtn" type="button">Yedəyi və ya paketi yüklə</button>
               <button class="sakit-duyme" id="emptyDemoBtn" type="button">Nümunə kartlarla bax</button>
             </div>
           </div>
@@ -186,6 +187,15 @@
 
           <!-- Quiet Safe-Vault Footer -->
           <p class="anbar-picilti" id="vaultWhisper"></p>
+
+          <!-- Həftəlik sakit yedək xatırlatması -->
+          <div class="yedek-xatirlat" id="backupReminder" hidden>
+            <p class="qeyd" id="backupReminderText"></p>
+            <div class="cerge">
+              <button class="kicik-duyme" id="reminderShareBtn" type="button">Yedəklə</button>
+              <button class="kicik-duyme sakit-duyme" id="reminderLaterBtn" type="button">Sonra</button>
+            </div>
+          </div>
         </section>
 
         <!-- VIEW 2: ANBAR -->
@@ -243,14 +253,24 @@
             <div class="vereq yigin">
               <span class="etiket">Məxfi yaddaş</span>
               <h3>Yedək və Şəxsi Paket</h3>
-              <p class="qeyd">Bütün məlumatların yalnız bu cihazda saxlanır. İstənilən vaxt ehtiyat nüsxə götürə və ya şəxsi JSON paketini yükləyə bilərsən.</p>
+              <p class="qeyd">Kartların yalnız bu telefonda saxlanır. Həftədə bir dəfə yedəyi Drive-a göndər: app silinsə, oradan qaytararsan.</p>
+              <div class="yigin">
+                <button class="esas tam-duyme" id="shareBackupBtn" type="button">Yedəyi Drive-a göndər</button>
+                <p class="qeyd" id="outsideStatus"></p>
+              </div>
+              <div class="nusxeler">
+                <h4 class="sahe-basliq">Avtomatik nüsxələr</h4>
+                <p class="qeyd">Silmədən əvvəl və hər gün özü yaranır. Yalnız bu telefonda qalır.</p>
+                <p class="qeyd" id="snapEmpty">Hələ nüsxə yoxdur.</p>
+                <div id="snapList"></div>
+              </div>
               <div class="cerge yedek-duymeler">
-                <button class="esas kicik-duyme" id="importJsonBtn" type="button">JSON Yüklə (İmport)</button>
-                <button class="kicik-duyme" id="exportJsonBtn" type="button">Ehtiyat nüsxə (Export)</button>
+                <button class="kicik-duyme" id="importJsonBtn" type="button">Yedəyi yüklə</button>
+                <button class="kicik-duyme" id="exportJsonBtn" type="button">Fayl kimi endir</button>
                 <button class="kicik-duyme sakit-duyme" id="loadSampleBtn" type="button">Nümunə kartlar</button>
                 <button class="kicik-duyme xeta-duyme" id="clearVaultBtn" type="button">Anbarı təmizlə</button>
               </div>
-              <input type="file" id="jsonFileInput" accept=".json,application/json" hidden />
+              <input type="file" id="jsonFileInput" accept=".json,.txt,application/json,text/plain" hidden />
             </div>
 
           </div>
@@ -482,6 +502,6 @@
   <!-- TOAST -->
   <div class="bildiris" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./app.js?v=2.1.1"></script>
+  <script src="./app.js?v=2.2.0"></script>
 </body>
 </html>

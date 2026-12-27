@@ -1103,6 +1103,54 @@ textarea:focus-visible {
   text-overflow: ellipsis;
 }
 
+.bildiris.emelli {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px 2px 24px;
+}
+
+.bildiris[hidden] {
+  display: none;
+}
+
+.bildiris-duyme {
+  padding: 8px 16px;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------------- Yedək ---------------- */
+.yedek-xatirlat {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--yasemen-qutu-xett);
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  text-align: center;
+}
+
+.nusxeler {
+  display: grid;
+  gap: 6px;
+}
+
+.nusxeler h4 {
+  margin: 0;
+}
+
+.nusxe-setir {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--yasemen-qutu-xett);
+}
+
 /* Compact short mobile screens (e.g. 360x740): guarantee controls + CTA fit above bottom nav without scrolling */
 @media (max-height: 760px) {
   .kompas-basliq {
