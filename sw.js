@@ -1,10 +1,10 @@
-const CACHE_NAME = 'kompas-v2.1.0';
+const CACHE_NAME = 'kompas-v2.1.1';
 const ASSETS = [
   './',
   './index.html',
-  './dil.css?v=2.1.0',
-  './styles.css?v=2.1.0',
-  './app.js?v=2.1.0',
+  './dil.css?v=2.1.1',
+  './styles.css?v=2.1.1',
+  './app.js?v=2.1.1',
   './manifest.json',
   './zencir.svg',
   './ulduz.svg',

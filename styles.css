@@ -79,6 +79,12 @@ html, body {
   overflow-x: clip;
 }
 
+input::placeholder,
+textarea::placeholder {
+  color: var(--metn-2);
+  opacity: 0.9;
+}
+
 small, .qeyd {
   font-size: 0.875rem;
   color: var(--metn-2);
@@ -333,8 +339,8 @@ textarea:focus-visible {
 
 .esas-sehne.zencir::before {
   inset: -8px 0 auto;
-  height: 46px;
-  background-size: 168px 46px;
+  height: 50px;
+  background-size: 168px 49.2px;
 }
 
 .esas-sehne.zolaq::after {
@@ -466,9 +472,13 @@ textarea:focus-visible {
 .tam-duyme {
   width: 100%;
   min-height: 46px;
-  justify-content: space-between;
+  justify-content: center;
   padding: 12px 24px;
   font-size: 0.96rem;
+}
+
+#spinBtn {
+  justify-content: space-between;
 }
 
 .sakit-duyme {
@@ -569,6 +579,11 @@ textarea:focus-visible {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+
+.iki-duyme button {
+  padding-inline: 14px;
+  white-space: nowrap;
 }
 
 .yumsaq-meslehet {
@@ -1111,8 +1126,8 @@ textarea:focus-visible {
   }
   .esas-sehne.zencir::before {
     inset: -7px 0 auto;
-    height: 38px;
-    background-size: 140px 38px;
+    height: 42px;
+    background-size: 140px 41px;
   }
   .kompas-idare {
     gap: 9px;

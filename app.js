@@ -397,8 +397,8 @@
     const onEl = $('soundIconOn');
     const offEl = $('soundIconOff');
     if (onEl && offEl) {
-      onEl.hidden = !state.soundEnabled;
-      offEl.hidden = state.soundEnabled;
+      onEl.toggleAttribute('hidden', !state.soundEnabled);
+      offEl.toggleAttribute('hidden', state.soundEnabled);
     }
   }
 
